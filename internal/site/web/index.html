@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Методика — редактор учебных документов</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Документы">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5.2c-2.6-2-5.8-2.2-9-1.1v14.8c3.2-1.1 6.4-.8 9 1.1 2.6-1.9 5.8-2.2 9-1.1V4.1c-3.2-1.1-6.4-.9-9 1.1Zm0 0V20"/>
+            <path d="M6.5 8.2a8 8 0 0 1 2.7.6m-2.7 3.1a8 8 0 0 1 2.7.6m8.3-4.3a8 8 0 0 0-2.7.6"/>
+          </svg>
+        </span>
+        <span><strong>Методика</strong><small>Учебные документы</small></span>
+      </a>
+
+      <a class="new-document" href="/">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Новый документ
+      </a>
+
+      <details class="draft-directory" open>
+        <summary>Черновики</summary>
+        {{if .Drafts}}
+        <nav class="draft-links" aria-label="Сохранённые черновики">
+          {{range .Drafts}}
+          <a class="draft-link" href="/?draft={{.ID}}"{{if eq .ID $.Draft.ID}} aria-current="page"{{end}}>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10l-7-7Zm0 0v7h7M8 14h8m-8 3h6"/></svg>
+            <span>{{if .Topic}}{{.Topic}}{{else}}Без названия{{end}}</span>
+          </a>
+          {{end}}
+        </nav>
+        {{else}}
+        <p class="empty-drafts">Сохранённые документы появятся здесь.</p>
+        {{end}}
+      </details>
+
+      <a class="sample-link" href="/?sample=1">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M10 14 20 4m-6 0h6v6"/></svg>
+        Открыть пример
+      </a>
+    </aside>
+
+    <main>
+      <form method="post" action="/save" class="document-form">
+        <input type="hidden" name="id" value="{{if .Draft.ID}}{{.Draft.ID}}{{end}}">
+        <header class="toolbar">
+          <div class="toolbar-inner">
+            <span class="document-status">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9l-7-7Zm0 0v7h7M8 14h8m-8 3h6"/></svg>
+              {{if .Draft.ID}}Черновик{{else}}Новый документ{{end}}
+            </span>
+            <div class="actions">
+              <button type="submit" class="button button-secondary">Сохранить</button>
+              <button type="submit" formaction="/export" class="button button-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+                Скачать DOCX
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <header class="page-heading">
+            <h1>Методические указания</h1>
+            <p>Подготовка документа к практической работе</p>
+          </header>
+
+          {{with .Notice}}<p class="notice" role="status">{{.}}</p>{{end}}
+          {{with index .Errors "form"}}<p class="notice notice-error" role="alert">{{.}}</p>{{end}}
+
+          <div class="editor-layout">
+            <div class="editor-stack">
+              <section class="panel template-panel" id="templates">
+                <fieldset class="template-fieldset">
+                  <legend>Шаблон документа</legend>
+                  {{with index .Errors "template"}}<p class="field-error" role="alert">{{.}}</p>{{end}}
+                  <div class="template-options">
+                    {{range .Templates}}
+                    <label class="template-option">
+                      <input type="radio" name="template" value="{{.ID}}" data-template-name="{{.Name}}" data-title="{{.DocumentTitle}}" data-cover="{{.Cover}}"{{if eq .ID $.Draft.TemplateID}} checked{{end}}>
+                      <span class="template-card">
+                        <span class="template-image" aria-hidden="true">
+                          <span class="paper-mini{{if not .Cover}} paper-mini-compact{{end}} paper-mini-type-{{.ID}}">
+                            <span class="mini-mark"></span>
+                            <span class="mini-heading"></span>
+                            <span class="mini-line"></span>
+                            <span class="mini-line mini-line-short"></span>
+                            <span class="mini-rule"></span>
+                            <span class="mini-line"></span>
+                            <span class="mini-line mini-line-short"></span>
+                          </span>
+                        </span>
+                        <span class="template-copy">
+                          <strong>{{.Name}}</strong>
+                          <span>{{.Description}}</span>
+                        </span>
+                        <span class="template-indicator" aria-hidden="true"></span>
+                      </span>
+                    </label>
+                    {{end}}
+                  </div>
+                </fieldset>
+              </section>
+
+              <section class="panel fields-panel" aria-labelledby="institution-title">
+                <h2 id="institution-title" class="panel-title">Реквизиты</h2>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="university">Университет <span class="optional">необязательно</span></label>
+                    <input type="text" id="university" name="university" value="{{.Draft.University}}" placeholder="Название университета">
+                  </div>
+                  <div class="field">
+                    <label for="faculty">Факультет <span class="optional">необязательно</span></label>
+                    <input type="text" id="faculty" name="faculty" value="{{.Draft.Faculty}}" placeholder="Название факультета">
+                  </div>
+                  <div class="field">
+                    <label for="department">Кафедра <span class="optional">необязательно</span></label>
+                    <input type="text" id="department" name="department" value="{{.Draft.Department}}" placeholder="Название кафедры">
+                  </div>
+                  <div class="field">
+                    <label for="work_number">Номер работы <span class="optional">необязательно</span></label>
+                    <input type="text" id="work_number" name="work_number" value="{{.Draft.WorkNumber}}" placeholder="Например, 3">
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel fields-panel" aria-labelledby="fields-title">
+                <h2 id="fields-title" class="panel-title">Параметры работы</h2>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="discipline">Дисциплина</label>
+                    <input type="text" id="discipline" name="discipline" value="{{.Draft.Discipline}}" placeholder="Например, базы данных"{{with index .Errors "discipline"}} aria-invalid="true" aria-describedby="discipline-error"{{end}}>
+                    {{with index .Errors "discipline"}}<p class="field-error" id="discipline-error">{{.}}</p>{{end}}
+                  </div>
+                  <div class="field">
+                    <label for="topic">Тема работы</label>
+                    <input type="text" id="topic" name="topic" value="{{.Draft.Topic}}" placeholder="Например, запросы SELECT"{{with index .Errors "topic"}} aria-invalid="true" aria-describedby="topic-error"{{end}}>
+                    {{with index .Errors "topic"}}<p class="field-error" id="topic-error">{{.}}</p>{{end}}
+                  </div>
+                  <div class="field">
+                    <label for="audience">Аудитория</label>
+                    <input type="text" id="audience" name="audience" value="{{.Draft.Audience}}" placeholder="Например, студенты второго курса"{{with index .Errors "audience"}} aria-invalid="true" aria-describedby="audience-error"{{end}}>
+                    {{with index .Errors "audience"}}<p class="field-error" id="audience-error">{{.}}</p>{{end}}
+                  </div>
+                  <div class="field">
+                    <label for="level">Уровень подготовки</label>
+                    <input type="text" id="level" name="level" value="{{.Draft.Level}}" placeholder="Например, знакомы со структурой таблиц"{{with index .Errors "level"}} aria-invalid="true" aria-describedby="level-error"{{end}}>
+                    {{with index .Errors "level"}}<p class="field-error" id="level-error">{{.}}</p>{{end}}
+                  </div>
+                  <div class="field">
+                    <label for="minutes">Длительность, мин</label>
+                    <input type="text" id="minutes" name="minutes" inputmode="numeric" value="{{.Duration}}" placeholder="90"{{with index .Errors "minutes"}} aria-invalid="true" aria-describedby="minutes-error"{{end}}>
+                    {{with index .Errors "minutes"}}<p class="field-error" id="minutes-error">{{.}}</p>{{end}}
+                  </div>
+                  <div class="field">
+                    <label for="constraints">Условия <span class="optional">необязательно</span></label>
+                    <input type="text" id="constraints" name="constraints" value="{{.Draft.Constraints}}" placeholder="Например, работать парами"{{with index .Errors "constraints"}} aria-invalid="true" aria-describedby="constraints-error"{{end}}>
+                    {{with index .Errors "constraints"}}<p class="field-error" id="constraints-error">{{.}}</p>{{end}}
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel sections-panel" aria-labelledby="sections-title">
+                <h2 id="sections-title" class="panel-title">Содержание документа</h2>
+                <div class="section-fields">
+                  {{range .Draft.Sections}}
+                  <div class="field" data-section-layouts="{{sectionLayouts .ID false}}" data-required-layouts="{{sectionLayouts .ID true}}"{{if not (sectionVisible $.Draft.TemplateID .ID)}} hidden{{end}}>
+                    <label for="{{.ID}}">{{.Title}} <span class="optional" data-section-optional{{if sectionRequired $.Draft.TemplateID .ID}} hidden{{end}}>необязательно</span></label>
+                    <textarea id="{{.ID}}" name="{{.ID}}" rows="4"{{with index $.Errors .ID}} aria-invalid="true"{{end}}{{if index $.Errors .ID}} aria-describedby="{{.ID}}-error"{{end}}>{{.Text}}</textarea>
+                    {{if index $.Errors .ID}}<p class="field-error" id="{{.ID}}-error">{{index $.Errors .ID}}</p>{{end}}
+                  </div>
+                  {{end}}
+                </div>
+              </section>
+            </div>
+
+            <aside class="preview panel" aria-labelledby="preview-title">
+              <div class="preview-heading">
+                <h2 class="panel-title" id="preview-title">Предпросмотр</h2>
+                <span class="preview-format">А4</span>
+              </div>
+              <figure class="document-preview">
+                <div class="preview-canvas" aria-hidden="true">
+                  <div class="preview-paper{{if not .Template.Cover}} preview-paper-compact{{end}}">
+                    <div class="preview-cover">
+                      <p class="preview-institution" data-preview-field="university"{{if not .Draft.University}} hidden{{end}}>{{.Draft.University}}</p>
+                      <p class="preview-institution" data-preview-field="faculty"{{if not .Draft.Faculty}} hidden{{end}}>{{.Draft.Faculty}}</p>
+                      <p class="preview-institution" data-preview-field="department"{{if not .Draft.Department}} hidden{{end}}>{{.Draft.Department}}</p>
+                      <p class="preview-doc-title" data-preview-title>{{.Title}}</p>
+                      <p class="preview-topic" data-preview-topic>{{if .Draft.Topic}}{{.Draft.Topic}}{{else}}Тема работы{{end}}</p>
+                      <p class="preview-discipline" data-preview-discipline>{{if .Draft.Discipline}}{{.Draft.Discipline}}{{else}}Дисциплина{{end}}</p>
+                    </div>
+                    <div class="preview-content">
+                      <p data-preview-first>Цель работы</p>
+                      <i></i><i></i><i></i>
+                      <p data-preview-second>Краткая теория</p>
+                      <i></i><i></i>
+                    </div>
+                    <span class="preview-page">1</span>
+                  </div>
+                </div>
+                <figcaption class="preview-caption" data-preview-template>{{range .Templates}}{{if eq .ID $.Draft.TemplateID}}{{.Name}}{{end}}{{end}}</figcaption>
+              </figure>
+            </aside>
+          </div>
+        </div>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

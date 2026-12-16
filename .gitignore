@@ -1,0 +1,13 @@
+# Word documents and their temporary lock files
+*.[dD][oO][cC][xX]
+
+# Compiled executables and Go build artifacts
+*.[eE][xX][eE]
+*.com
+*.test
+*.out
+/diplom
+/Sded
+
+# Local database and drafts
+/data/
