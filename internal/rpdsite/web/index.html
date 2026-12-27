@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Редактор рабочей программы дисциплины</title>
+  <link rel="stylesheet" href="/rpd-assets/styles.css">
+  <script defer src="/rpd-assets/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#section-title">К содержанию редактора</a>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Разделы и черновики">
+      <a class="brand" href="/" aria-label="Редактор рабочей программы дисциплины">
+        <span class="brand-mark" aria-hidden="true">РПД</span>
+        <span>Редактор<span class="brand-caption">рабочих программ</span></span>
+      </a>
+      <div class="document-actions">
+        <button type="button" class="button button-new" id="new-program">Новая программа</button>
+        <button type="button" class="button button-quiet" id="sample-program">Заполненный пример</button>
+      </div>
+      <nav class="section-nav" id="section-nav" aria-label="Разделы программы"></nav>
+      <details class="drafts" open>
+        <summary>Черновики</summary>
+        <div id="draft-list" class="draft-list"></div>
+      </details>
+    </aside>
+    <main>
+      <header class="toolbar">
+        <div class="toolbar-inner">
+          <div class="active-program">
+            <p class="active-program-title" id="program-name">Новая программа</p>
+            <p class="save-state" id="save-state"></p>
+          </div>
+          <div class="toolbar-buttons">
+            <button type="button" class="button button-secondary" id="save-program">Сохранить</button>
+            <button type="button" class="button button-primary" id="export-program">Скачать DOCX</button>
+          </div>
+        </div>
+      </header>
+      <div class="editor-main">
+        <div class="feedback" id="feedback" hidden>
+          <p id="feedback-message" role="status" aria-live="polite"></p>
+          <ul id="error-list"></ul>
+        </div>
+        <header class="section-header">
+          <h1 id="section-title" tabindex="-1"></h1>
+          <p id="section-description"></p>
+        </header>
+        <form id="program-form" autocomplete="off" novalidate></form>
+        <div class="section-footer" id="section-footer"></div>
+      </div>
+      <noscript>Для редактирования РПД нужен JavaScript.</noscript>
+    </main>
+  </div>
+  <dialog id="assist-dialog" aria-labelledby="assist-title">
+    <header>
+      <h2 id="assist-title">Предложения языковой модели</h2>
+      <p>Проверьте формулировки и выберите, какие применить.</p>
+    </header>
+    <form method="dialog" id="assist-form">
+      <div id="assist-proposals"></div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel">Закрыть</button>
+        <button class="button button-primary" value="apply">Применить выбранное</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
